@@ -10,33 +10,375 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArchiveRouteImport } from './routes/archive'
+import { Route as BoxesRouteImport } from './routes/boxes'
+import { Route as DeliveryRouteImport } from './routes/delivery'
+import { Route as DirectoryRouteImport } from './routes/directory'
+import { Route as EditorRouteImport } from './routes/editor'
+import { Route as ExpiryRouteImport } from './routes/expiry'
+import { Route as InboundRouteImport } from './routes/inbound'
+import { Route as InternalRouteImport } from './routes/internal'
+import { Route as LabelsRouteImport } from './routes/labels'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as OutboundRouteImport } from './routes/outbound'
+import { Route as OverdueRouteImport } from './routes/overdue'
+import { Route as PerformanceRouteImport } from './routes/performance'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ReferralsRouteImport } from './routes/referrals'
+import { Route as ReplyRouteImport } from './routes/reply'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as RoutingRouteImport } from './routes/routing'
+import { Route as ScannerRouteImport } from './routes/scanner'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as ViewerRouteImport } from './routes/viewer'
+import { Route as InboundNewRouteImport } from './routes/inbound_.new'
+import { Route as InternalNewRouteImport } from './routes/internal_.new'
+import { Route as OutboundNewRouteImport } from './routes/outbound_.new'
+import { Route as RecordIdRouteImport } from './routes/record.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArchiveRoute = ArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoxesRoute = BoxesRouteImport.update({
+  id: '/boxes',
+  path: '/boxes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeliveryRoute = DeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryRoute = DirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorRoute = EditorRouteImport.update({
+  id: '/editor',
+  path: '/editor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpiryRoute = ExpiryRouteImport.update({
+  id: '/expiry',
+  path: '/expiry',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboundRoute = InboundRouteImport.update({
+  id: '/inbound',
+  path: '/inbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InternalRoute = InternalRouteImport.update({
+  id: '/internal',
+  path: '/internal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabelsRoute = LabelsRouteImport.update({
+  id: '/labels',
+  path: '/labels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OutboundRoute = OutboundRouteImport.update({
+  id: '/outbound',
+  path: '/outbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OverdueRoute = OverdueRouteImport.update({
+  id: '/overdue',
+  path: '/overdue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerformanceRoute = PerformanceRouteImport.update({
+  id: '/performance',
+  path: '/performance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferralsRoute = ReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReplyRoute = ReplyRouteImport.update({
+  id: '/reply',
+  path: '/reply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoutingRoute = RoutingRouteImport.update({
+  id: '/routing',
+  path: '/routing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScannerRoute = ScannerRouteImport.update({
+  id: '/scanner',
+  path: '/scanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewerRoute = ViewerRouteImport.update({
+  id: '/viewer',
+  path: '/viewer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboundNewRoute = InboundNewRouteImport.update({
+  id: '/inbound_/new',
+  path: '/inbound/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InternalNewRoute = InternalNewRouteImport.update({
+  id: '/internal_/new',
+  path: '/internal/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OutboundNewRoute = OutboundNewRouteImport.update({
+  id: '/outbound_/new',
+  path: '/outbound/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecordIdRoute = RecordIdRouteImport.update({
+  id: '/record/$id',
+  path: '/record/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/archive': typeof ArchiveRoute
+  '/boxes': typeof BoxesRoute
+  '/delivery': typeof DeliveryRoute
+  '/directory': typeof DirectoryRoute
+  '/editor': typeof EditorRoute
+  '/expiry': typeof ExpiryRoute
+  '/inbound': typeof InboundRoute
+  '/internal': typeof InternalRoute
+  '/labels': typeof LabelsRoute
+  '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
+  '/outbound': typeof OutboundRoute
+  '/overdue': typeof OverdueRoute
+  '/performance': typeof PerformanceRoute
+  '/profile': typeof ProfileRoute
+  '/referrals': typeof ReferralsRoute
+  '/reply': typeof ReplyRoute
+  '/reports': typeof ReportsRoute
+  '/routing': typeof RoutingRoute
+  '/scanner': typeof ScannerRoute
+  '/search': typeof SearchRoute
+  '/viewer': typeof ViewerRoute
+  '/inbound/new': typeof InboundNewRoute
+  '/internal/new': typeof InternalNewRoute
+  '/outbound/new': typeof OutboundNewRoute
+  '/record/$id': typeof RecordIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/archive': typeof ArchiveRoute
+  '/boxes': typeof BoxesRoute
+  '/delivery': typeof DeliveryRoute
+  '/directory': typeof DirectoryRoute
+  '/editor': typeof EditorRoute
+  '/expiry': typeof ExpiryRoute
+  '/inbound': typeof InboundRoute
+  '/internal': typeof InternalRoute
+  '/labels': typeof LabelsRoute
+  '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
+  '/outbound': typeof OutboundRoute
+  '/overdue': typeof OverdueRoute
+  '/performance': typeof PerformanceRoute
+  '/profile': typeof ProfileRoute
+  '/referrals': typeof ReferralsRoute
+  '/reply': typeof ReplyRoute
+  '/reports': typeof ReportsRoute
+  '/routing': typeof RoutingRoute
+  '/scanner': typeof ScannerRoute
+  '/search': typeof SearchRoute
+  '/viewer': typeof ViewerRoute
+  '/inbound/new': typeof InboundNewRoute
+  '/internal/new': typeof InternalNewRoute
+  '/outbound/new': typeof OutboundNewRoute
+  '/record/$id': typeof RecordIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/archive': typeof ArchiveRoute
+  '/boxes': typeof BoxesRoute
+  '/delivery': typeof DeliveryRoute
+  '/directory': typeof DirectoryRoute
+  '/editor': typeof EditorRoute
+  '/expiry': typeof ExpiryRoute
+  '/inbound': typeof InboundRoute
+  '/internal': typeof InternalRoute
+  '/labels': typeof LabelsRoute
+  '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
+  '/outbound': typeof OutboundRoute
+  '/overdue': typeof OverdueRoute
+  '/performance': typeof PerformanceRoute
+  '/profile': typeof ProfileRoute
+  '/referrals': typeof ReferralsRoute
+  '/reply': typeof ReplyRoute
+  '/reports': typeof ReportsRoute
+  '/routing': typeof RoutingRoute
+  '/scanner': typeof ScannerRoute
+  '/search': typeof SearchRoute
+  '/viewer': typeof ViewerRoute
+  '/inbound_/new': typeof InboundNewRoute
+  '/internal_/new': typeof InternalNewRoute
+  '/outbound_/new': typeof OutboundNewRoute
+  '/record/$id': typeof RecordIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/archive'
+    | '/boxes'
+    | '/delivery'
+    | '/directory'
+    | '/editor'
+    | '/expiry'
+    | '/inbound'
+    | '/internal'
+    | '/labels'
+    | '/login'
+    | '/notifications'
+    | '/outbound'
+    | '/overdue'
+    | '/performance'
+    | '/profile'
+    | '/referrals'
+    | '/reply'
+    | '/reports'
+    | '/routing'
+    | '/scanner'
+    | '/search'
+    | '/viewer'
+    | '/inbound/new'
+    | '/internal/new'
+    | '/outbound/new'
+    | '/record/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/archive'
+    | '/boxes'
+    | '/delivery'
+    | '/directory'
+    | '/editor'
+    | '/expiry'
+    | '/inbound'
+    | '/internal'
+    | '/labels'
+    | '/login'
+    | '/notifications'
+    | '/outbound'
+    | '/overdue'
+    | '/performance'
+    | '/profile'
+    | '/referrals'
+    | '/reply'
+    | '/reports'
+    | '/routing'
+    | '/scanner'
+    | '/search'
+    | '/viewer'
+    | '/inbound/new'
+    | '/internal/new'
+    | '/outbound/new'
+    | '/record/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/archive'
+    | '/boxes'
+    | '/delivery'
+    | '/directory'
+    | '/editor'
+    | '/expiry'
+    | '/inbound'
+    | '/internal'
+    | '/labels'
+    | '/login'
+    | '/notifications'
+    | '/outbound'
+    | '/overdue'
+    | '/performance'
+    | '/profile'
+    | '/referrals'
+    | '/reply'
+    | '/reports'
+    | '/routing'
+    | '/scanner'
+    | '/search'
+    | '/viewer'
+    | '/inbound_/new'
+    | '/internal_/new'
+    | '/outbound_/new'
+    | '/record/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArchiveRoute: typeof ArchiveRoute
+  BoxesRoute: typeof BoxesRoute
+  DeliveryRoute: typeof DeliveryRoute
+  DirectoryRoute: typeof DirectoryRoute
+  EditorRoute: typeof EditorRoute
+  ExpiryRoute: typeof ExpiryRoute
+  InboundRoute: typeof InboundRoute
+  InternalRoute: typeof InternalRoute
+  LabelsRoute: typeof LabelsRoute
+  LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
+  OutboundRoute: typeof OutboundRoute
+  OverdueRoute: typeof OverdueRoute
+  PerformanceRoute: typeof PerformanceRoute
+  ProfileRoute: typeof ProfileRoute
+  ReferralsRoute: typeof ReferralsRoute
+  ReplyRoute: typeof ReplyRoute
+  ReportsRoute: typeof ReportsRoute
+  RoutingRoute: typeof RoutingRoute
+  ScannerRoute: typeof ScannerRoute
+  SearchRoute: typeof SearchRoute
+  ViewerRoute: typeof ViewerRoute
+  InboundNewRoute: typeof InboundNewRoute
+  InternalNewRoute: typeof InternalNewRoute
+  OutboundNewRoute: typeof OutboundNewRoute
+  RecordIdRoute: typeof RecordIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +390,219 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/archive': {
+      id: '/archive'
+      path: '/archive'
+      fullPath: '/archive'
+      preLoaderRoute: typeof ArchiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boxes': {
+      id: '/boxes'
+      path: '/boxes'
+      fullPath: '/boxes'
+      preLoaderRoute: typeof BoxesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delivery': {
+      id: '/delivery'
+      path: '/delivery'
+      fullPath: '/delivery'
+      preLoaderRoute: typeof DeliveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory': {
+      id: '/directory'
+      path: '/directory'
+      fullPath: '/directory'
+      preLoaderRoute: typeof DirectoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editor': {
+      id: '/editor'
+      path: '/editor'
+      fullPath: '/editor'
+      preLoaderRoute: typeof EditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expiry': {
+      id: '/expiry'
+      path: '/expiry'
+      fullPath: '/expiry'
+      preLoaderRoute: typeof ExpiryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbound': {
+      id: '/inbound'
+      path: '/inbound'
+      fullPath: '/inbound'
+      preLoaderRoute: typeof InboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/internal': {
+      id: '/internal'
+      path: '/internal'
+      fullPath: '/internal'
+      preLoaderRoute: typeof InternalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labels': {
+      id: '/labels'
+      path: '/labels'
+      fullPath: '/labels'
+      preLoaderRoute: typeof LabelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/outbound': {
+      id: '/outbound'
+      path: '/outbound'
+      fullPath: '/outbound'
+      preLoaderRoute: typeof OutboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overdue': {
+      id: '/overdue'
+      path: '/overdue'
+      fullPath: '/overdue'
+      preLoaderRoute: typeof OverdueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/performance': {
+      id: '/performance'
+      path: '/performance'
+      fullPath: '/performance'
+      preLoaderRoute: typeof PerformanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referrals': {
+      id: '/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof ReferralsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reply': {
+      id: '/reply'
+      path: '/reply'
+      fullPath: '/reply'
+      preLoaderRoute: typeof ReplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/routing': {
+      id: '/routing'
+      path: '/routing'
+      fullPath: '/routing'
+      preLoaderRoute: typeof RoutingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scanner': {
+      id: '/scanner'
+      path: '/scanner'
+      fullPath: '/scanner'
+      preLoaderRoute: typeof ScannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viewer': {
+      id: '/viewer'
+      path: '/viewer'
+      fullPath: '/viewer'
+      preLoaderRoute: typeof ViewerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbound_/new': {
+      id: '/inbound_/new'
+      path: '/inbound/new'
+      fullPath: '/inbound/new'
+      preLoaderRoute: typeof InboundNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/internal_/new': {
+      id: '/internal_/new'
+      path: '/internal/new'
+      fullPath: '/internal/new'
+      preLoaderRoute: typeof InternalNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/outbound_/new': {
+      id: '/outbound_/new'
+      path: '/outbound/new'
+      fullPath: '/outbound/new'
+      preLoaderRoute: typeof OutboundNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/record/$id': {
+      id: '/record/$id'
+      path: '/record/$id'
+      fullPath: '/record/$id'
+      preLoaderRoute: typeof RecordIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArchiveRoute: ArchiveRoute,
+  BoxesRoute: BoxesRoute,
+  DeliveryRoute: DeliveryRoute,
+  DirectoryRoute: DirectoryRoute,
+  EditorRoute: EditorRoute,
+  ExpiryRoute: ExpiryRoute,
+  InboundRoute: InboundRoute,
+  InternalRoute: InternalRoute,
+  LabelsRoute: LabelsRoute,
+  LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
+  OutboundRoute: OutboundRoute,
+  OverdueRoute: OverdueRoute,
+  PerformanceRoute: PerformanceRoute,
+  ProfileRoute: ProfileRoute,
+  ReferralsRoute: ReferralsRoute,
+  ReplyRoute: ReplyRoute,
+  ReportsRoute: ReportsRoute,
+  RoutingRoute: RoutingRoute,
+  ScannerRoute: ScannerRoute,
+  SearchRoute: SearchRoute,
+  ViewerRoute: ViewerRoute,
+  InboundNewRoute: InboundNewRoute,
+  InternalNewRoute: InternalNewRoute,
+  OutboundNewRoute: OutboundNewRoute,
+  RecordIdRoute: RecordIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

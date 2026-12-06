@@ -14,4 +14,14 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it.each([
+    "/login", "/profile", "/notifications", "/inbound", "/inbound/new",
+    "/record/IN-1448-00412", "/scanner", "/outbound", "/outbound/new",
+    "/editor", "/internal", "/internal/new", "/referrals", "/routing",
+    "/reply", "/overdue", "/search", "/directory", "/archive", "/expiry",
+    "/boxes", "/viewer", "/reports", "/labels", "/delivery", "/performance",
+  ])("makes requested screen %s reachable", (path) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
+  });
 });

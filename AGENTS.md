@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep all fictional entities and record seeds in `src/data`, local asynchronous persistence/export adapters in `src/services`, and shared state in `DemoProvider`; this keeps cross-screen updates consistent and replaceable without a backend.
+- Use TanStack file routes for each screen, with shared presentation modules under `src/components/tarassul`; the existing router must remain the sole navigation implementation.
+- Keep the demonstration entirely browser-local and hydrate saved state after mount; this prevents SSR storage access and misleading security or integration claims.
+- Self-host Arabic fonts through installed font packages and generate printable QR/barcode graphics locally; this avoids remote font dependencies and nonfunctional decorative codes.
