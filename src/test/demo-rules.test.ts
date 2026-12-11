@@ -56,7 +56,7 @@ describe("Tarassul demonstration rules", () => {
     const specialist = visibleRecords(s.records, "موظف مختص");
     expect(clerk.length).toBeGreaterThan(0);
     expect(clerk.every((r) => r.secrecy === "عام")).toBe(true);
-    expect(specialist.every((r) => r.secrecy === "عام" && r.assignee === "فؤاد الهمداني")).toBe(
+    expect(specialist.every((r) => r.secrecy === "عام" && r.assignee === "محمد قيس")).toBe(
       true,
     );
     expect(canCreate("موظف قيد")).toBe(true);

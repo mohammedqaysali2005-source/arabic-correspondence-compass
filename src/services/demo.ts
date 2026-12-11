@@ -1,12 +1,13 @@
 import { createSeed } from "@/data/seed";
-import type { DemoState } from "@/data/types";
-export const STORAGE_KEY = "tarassul-demo-v1";
+import { roles, type DemoState } from "@/data/types";
+export const STORAGE_KEY = "tarassul-demo-v2";
 export async function loadDemo(): Promise<DemoState> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const s = JSON.parse(raw) as DemoState;
-      if (Array.isArray(s.records) && s.entities && s.references) return s;
+      if (Array.isArray(s.records) && s.entities && s.references && roles.includes(s.role))
+        return s;
     }
   } catch {
     /* fall back to the fictional dataset */
@@ -39,3 +40,25 @@ export function downloadFile(name: string, content: string, type = "text/plain")
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+const SESSION_KEY = "tarassul-session";
+const SPLASH_KEY = "tarassul-splash";
+function read(key: string) {
+  try {
+    return sessionStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+function write(key: string, on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(key, "1");
+    else sessionStorage.removeItem(key);
+  } catch {
+    /* The view still works for the current page when storage is unavailable. */
+  }
+}
+/** Local display session only; this is not an authentication mechanism. */
+export const hasSession = () => read(SESSION_KEY);
+export const setSession = (on: boolean) => write(SESSION_KEY, on);
+export const splashSeen = () => read(SPLASH_KEY);
+export const markSplashSeen = () => write(SPLASH_KEY, true);

@@ -102,6 +102,7 @@ export interface DemoState {
   folders: string[];
   notifications: Notification[];
   references: Record<string, string[]>;
+  /** Role whose permissions the interface currently displays (permission preview). */
   role: Role;
 }
 export const departments = [

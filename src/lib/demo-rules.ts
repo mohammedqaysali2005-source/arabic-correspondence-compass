@@ -1,4 +1,5 @@
 import type { Correspondence, Kind, Role, Status } from "@/data/types";
+import { can, CURRENT_USER } from "@/data/session";
 export const demoHolidays = ["2026-09-23", "2026-09-24", "2026-12-10"];
 export function dualDate(value: string | Date = new Date()) {
   const d = new Date(value);
@@ -33,10 +34,10 @@ export function nextId(records: Correspondence[], kind: Kind) {
   return `${prefix}-1448-${String(max + 1).padStart(5, "0")}`;
 }
 export function canSettle(role: Role) {
-  return role === "رئيس الهيئة" || role === "مدير إدارة";
+  return can(role, "settle");
 }
 export function canCreate(role: Role) {
-  return ["رئيس الهيئة", "مدير إدارة", "موظف قيد"].includes(role);
+  return can(role, "createInbound");
 }
 export function visibleRecords(records: Correspondence[], role: Role) {
   return records.filter((r) => {
@@ -46,7 +47,7 @@ export function visibleRecords(records: Correspondence[], role: Role) {
       return r.department === "الإدارة العامة للشؤون الإدارية" && r.secrecy !== "خاص";
     if (r.secrecy !== "عام") return false;
     return role === "موظف مختص"
-      ? r.assignee === "فؤاد الهمداني"
+      ? r.assignee === CURRENT_USER.name
       : r.department === "الإدارة العامة للشؤون الإدارية";
   });
 }

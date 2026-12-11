@@ -18,13 +18,14 @@ import { BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContaine
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./store";
 import { PageHeading, Field, SelectField, Panel, TextField, Modal, Badge, Empty } from "./common";
-import { DocumentPage } from "./documents";
+import { DocumentPage, Letterhead } from "./documents";
 import { MonthlyChart } from "./dashboard";
 import { departments, statuses, priorities } from "@/data/types";
 import { reports, reportGroups, performanceData } from "@/data/reports";
 import { dualDate, visibleRecords, overdueDays } from "@/lib/demo-rules";
 import { exportCsv } from "@/services/demo";
 import { toast } from "sonner";
+import { CURRENT_USER, ORG } from "@/data/session";
 export function Reports() {
   const { state } = useDemo();
   const [report, setReport] = useState("");
@@ -192,14 +193,7 @@ export function Reports() {
           </div>
           <div className="reports-preview">
             <div className="document-page">
-              <div className="document-header">
-                <div>
-                  الجمهورية اليمنية
-                  <br />
-                  الهيئة العامة للأراضي والمساحة والتخطيط العمراني
-                </div>
-                <strong>تراسل</strong>
-              </div>
+              <Letterhead unit="بوابة التقارير" office={ORG.system} />
               <h2 className="text-center text-lg mt-7">{current.title}</h2>
               <div className="document-meta">
                 <span>
@@ -254,7 +248,7 @@ export function Reports() {
                 </div>
               )}
               <p className="muted-note mt-5">
-                نموذج تجريبي — بيانات وهمية · إعداد: فؤاد الهمداني · غير معتمد رسميًا
+                نموذج تجريبي — بيانات وهمية · إعداد: {CURRENT_USER.name} · غير معتمد رسميًا
               </p>
             </div>
           </div>
@@ -490,7 +484,7 @@ export function Delivery() {
   const { state, setState } = useDemo();
   const [value, setValue] = useState("");
   const [batch, setBatch] = useState<string[]>([]);
-  const [recipient, setRecipient] = useState("فؤاد الهمداني");
+  const [recipient, setRecipient] = useState(CURRENT_USER.name);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState(false);
@@ -535,7 +529,7 @@ export function Delivery() {
             label="المستلم التجريبي"
             value={recipient}
             onChange={setRecipient}
-            options={["فؤاد الهمداني", "مازن الصبري", "ندى العنسي", "أحمد العديني"]}
+            options={[CURRENT_USER.name, "مازن الصبري", "ندى العنسي", "أحمد العديني"]}
           />
           <Button className="w-fit" disabled={!value.trim()}>
             <Plus />

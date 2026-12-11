@@ -9,7 +9,8 @@ import {
 } from "react";
 import { createSeed } from "@/data/seed";
 import type { DemoState, Correspondence, Kind, Status, Role, ExternalEntity } from "@/data/types";
-import { loadDemo, saveDemo } from "@/services/demo";
+import { loadDemo, saveDemo, hasSession, setSession } from "@/services/demo";
+import { ACTUAL_ROLE, CURRENT_USER } from "@/data/session";
 import { nextId, transition } from "@/lib/demo-rules";
 import { toast } from "sonner";
 interface AppContext {
@@ -20,13 +21,26 @@ interface AppContext {
   changeStatus: (id: string, status: Status, text: string) => void;
   createRecord: (kind: Kind, patch: Partial<Correspondence>) => string;
   addEntity: (entity: Omit<ExternalEntity, "id">) => string;
-  setRole: (role: Role) => void;
+  /** null until the browser session has been read. */
+  authed: boolean | null;
+  signIn: () => void;
+  signOut: () => void;
+  /** True while the interface is shown with another role's permissions. */
+  previewing: boolean;
+  setPreviewRole: (role: Role) => void;
+  resetPreview: () => void;
+  permissionsOpen: boolean;
+  setPermissionsOpen: (open: boolean) => void;
 }
 const Context = createContext<AppContext | null>(null);
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(createSeed);
   const [ready, setReady] = useState(false);
+  const [authed, setAuthed] = useState<boolean | null>(null);
+  const [permissionsOpen, setPermissionsOpen] = useState(false);
+  const setPreviewRole = (role: Role) => setState((s) => ({ ...s, role }));
   useEffect(() => {
+    setAuthed(hasSession());
     let active = true;
     void loadDemo().then((s) => {
       if (active) {
@@ -79,7 +93,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       reply: "",
       linkedId: "",
       delivered: false,
-      assignee: "فؤاد الهمداني",
+      assignee: CURRENT_USER.name,
       ...patch,
     };
     setState((s) => ({ ...s, records: [record, ...s.records] }));
@@ -100,7 +114,23 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         changeStatus,
         createRecord,
         addEntity,
-        setRole: (role) => setState((s) => ({ ...s, role })),
+        authed,
+        signIn: () => {
+          setSession(true);
+          setPreviewRole(ACTUAL_ROLE);
+          setAuthed(true);
+        },
+        signOut: () => {
+          setSession(false);
+          setPreviewRole(ACTUAL_ROLE);
+          setPermissionsOpen(false);
+          setAuthed(false);
+        },
+        previewing: state.role !== ACTUAL_ROLE,
+        setPreviewRole,
+        resetPreview: () => setPreviewRole(ACTUAL_ROLE),
+        permissionsOpen,
+        setPermissionsOpen,
       }}
     >
       {children}

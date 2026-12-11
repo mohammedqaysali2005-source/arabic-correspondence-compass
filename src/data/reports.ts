@@ -54,14 +54,6 @@ export const reportGroups = [
 export const reports = reportGroups
   .flatMap((g) => g.items.map((title) => ({ title, group: g.name })))
   .map((r, i) => ({ ...r, id: `RPT-${String(i + 1).padStart(2, "0")}` }));
-export const monthlyActivity = [
-  { month: "محرم", inbound: 37, outbound: 24 },
-  { month: "صفر", inbound: 48, outbound: 32 },
-  { month: "ربيع الأول", inbound: 42, outbound: 29 },
-  { month: "ربيع الآخر", inbound: 58, outbound: 37 },
-  { month: "جمادى الأولى", inbound: 50, outbound: 34 },
-  { month: "جمادى الآخرة", inbound: 64, outbound: 42 },
-];
 export const performanceData = [
   { name: "الشؤون الإدارية", days: 3.2, sla: 91 },
   { name: "الشؤون المالية", days: 5.4, sla: 78 },

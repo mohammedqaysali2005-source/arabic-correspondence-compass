@@ -32,6 +32,7 @@ import { addWorkdays, dualDate, visibleRecords, overdueDays, canSettle } from "@
 import { departments, type Correspondence } from "@/data/types";
 import { exportCsv } from "@/services/demo";
 import { toast } from "sonner";
+import { CURRENT_USER, scopeLabel } from "@/data/session";
 export function Routing({ recordId }: { recordId?: string }) {
   const { state, setState, changeStatus } = useDemo();
   const navigate = useNavigate();
@@ -210,16 +211,16 @@ export function Referrals({ filter = "" }: { filter?: string }) {
       (tab === "ينتظر ردك"
         ? ["محالة", "بانتظار الرد"].includes(r.status)
         : tab === "ينتظر رد الآخرين"
-          ? r.assignee !== "فؤاد الهمداني"
+          ? r.assignee !== CURRENT_USER.name
           : tab === "محال منك"
-            ? r.assignee === "فؤاد الهمداني"
+            ? r.assignee === CURRENT_USER.name
             : true),
   );
   return (
     <>
       <PageHeading
         title="صناديق الإحالات"
-        subtitle={`نطاق الرؤية التجريبي: ${state.role === "رئيس الهيئة" ? "الكل" : state.role === "موظف مختص" ? "أنا فقط" : "الإدارة"} · متابعة حركة المراسلات بين الوحدات.`}
+        subtitle={`نطاق العرض: ${scopeLabel(state.role)} · متابعة حركة المراسلات بين الوحدات.`}
       >
         <Button asChild variant="outline">
           <Link to="/routing">

@@ -112,7 +112,7 @@ export const screenTitles: Record<Screen, string> = {
   reply: "الرد وإعادة التوجيه والتسديد",
 };
 export function pageHead(title: string) {
-  const description = `${title} في تراسل — نموذج محلي لإدارة المراسلات الإدارية والإحالات والأرشفة والتقارير.`;
+  const description = `${title} في تراسل — نظام المراسلات الإدارية لمصلحة الأراضي وعقارات الدولة.`;
   return {
     meta: [
       { title: `${title} | تراسل` },

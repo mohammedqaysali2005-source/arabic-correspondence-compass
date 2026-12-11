@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { CURRENT_USER } from "@/data/session";
 import { useDemo } from "./store";
 import {
   Badge,
@@ -292,9 +293,9 @@ export function RecordForm({ kind = "inbound", id }: { kind?: Kind; id?: string 
             />
             <SelectField
               label="التقسيم"
-              value={draft.assignee ?? "فؤاد الهمداني"}
+              value={draft.assignee ?? CURRENT_USER.name}
               onChange={(v) => patch({ assignee: v })}
-              options={["فؤاد الهمداني", "مازن الصبري", "ندى العنسي"]}
+              options={[CURRENT_USER.name, "مازن الصبري", "ندى العنسي"]}
             />
           </div>
           <Button variant="ghost" className="mt-5" onClick={() => setMore(!more)}>

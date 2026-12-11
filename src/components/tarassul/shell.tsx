@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   PanelRightClose,
@@ -11,22 +11,35 @@ import {
   LogOut,
   UserRound,
   ShieldCheck,
-  Command,
-  Check,
-  Building2,
   ChevronLeft,
+  Menu,
+  ScanEye,
+  Undo2,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { navigation, allNavigation } from "@/data/navigation";
-import { roles } from "@/data/types";
+import { navigation } from "@/data/navigation";
+import { CURRENT_USER, ORG, can, navPermission, scopeLabel } from "@/data/session";
 import { dualDate, canCreate, visibleRecords } from "@/lib/demo-rules";
+import { markSplashSeen, splashSeen } from "@/services/demo";
 import { useDemo } from "./store";
 import { Modal } from "./common";
+import { Emblem } from "./logo";
+import { Splash } from "./splash";
+import { PermissionsPreview, PreviewBanner } from "./permissions";
+function BootCover() {
+  return (
+    <div className="boot-cover" dir="rtl" aria-busy="true">
+      <Emblem size={96} />
+    </div>
+  );
+}
 export function AppShell({ children }: { children: ReactNode }) {
-  const { state, setRole } = useDemo();
+  const { state, authed, signOut, previewing, resetPreview, setPermissionsOpen } = useDemo();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
   const [command, setCommand] = useState(false);
   const [help, setHelp] = useState(false);
   const [query, setQuery] = useState("");
@@ -34,9 +47,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [newOpen, setNewOpen] = useState(false);
   const [notices, setNotices] = useState(false);
   const [today, setToday] = useState("");
+  const [splash, setSplash] = useState<boolean | null>(null);
+  const finishSplash = useCallback(() => {
+    markSplashSeen();
+    setSplash(false);
+  }, []);
   useEffect(() => {
+    setSplash(!splashSeen());
     setToday(dualDate());
-    setCollapsed(window.innerWidth < 1280);
+    setCollapsed(window.innerWidth < 1280 && window.innerWidth > 900);
     const key = (e: KeyboardEvent) => {
       const input =
         e.target instanceof HTMLElement &&
@@ -55,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         setUserOpen(false);
         setNewOpen(false);
         setNotices(false);
+        setMobileNav(false);
       }
       if (e.key === "?" && !input) setHelp(true);
     };
@@ -65,17 +85,41 @@ export function AppShell({ children }: { children: ReactNode }) {
     setUserOpen(false);
     setNewOpen(false);
     setNotices(false);
+    setMobileNav(false);
   }, [path]);
-  if (path === "/login") return <>{children}</>;
+  useEffect(() => {
+    if (authed === false && path !== "/login") void navigate({ to: "/login", replace: true });
+  }, [authed, path, navigate]);
+  if (splash === null || authed === null) return <BootCover />;
+  const opening = splash ? <Splash onDone={finishSplash} /> : null;
+  if (path === "/login")
+    return (
+      <>
+        {children}
+        {opening}
+      </>
+    );
+  if (!authed) return opening ?? <BootCover />;
+  const shown = (itemPath: string) => {
+    const needed = navPermission[itemPath];
+    return !needed || can(state.role, needed);
+  };
+  const groups = navigation
+    .filter(
+      (group) =>
+        !(state.role === "أمين أرشيف" && ["المراسلات", "سير العمل"].includes(group.label)),
+    )
+    .map((group) => ({
+      label: group.label,
+      items: group.items.filter(
+        (item) => shown(item.path) && (!item.title.includes("جديد") || canCreate(state.role)),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+  const screens = groups.flatMap((g) => g.items);
+  const narrow = collapsed && !mobileNav;
   const unread = state.notifications.filter((n) => !n.read).length;
-  const scope =
-    state.role === "رئيس الهيئة"
-      ? "الكل"
-      : state.role === "موظف مختص"
-        ? "أنا فقط"
-        : state.role === "أمين أرشيف"
-          ? "الأرشيف"
-          : "الإدارة";
+  const scope = scopeLabel(state.role);
   const matches = visibleRecords(state.records, state.role)
     .filter((r) =>
       `${r.id} ${r.subject} ${r.reference} ${state.entities.find((e) => e.id === r.entityId)?.name} ${r.notes.map((n) => n.text).join(" ")}`.includes(
@@ -84,73 +128,76 @@ export function AppShell({ children }: { children: ReactNode }) {
     )
     .slice(0, 7);
   return (
-    <div className={`app-shell ${collapsed ? "sidebar-collapsed" : ""}`} dir="rtl">
-      <aside className="app-sidebar">
+    <div
+      className={`app-shell ${narrow ? "sidebar-collapsed" : ""} ${mobileNav ? "mobile-nav-open" : ""}`}
+      dir="rtl"
+    >
+      <a className="skip-link" href="#workspace">
+        تخطي إلى المحتوى
+      </a>
+      <div className="sidebar-backdrop" onClick={() => setMobileNav(false)} aria-hidden="true" />
+      <aside className="app-sidebar" id="app-sidebar">
         <div className="brand">
-          <div className="brand-mark">
-            <Building2 size={29} />
-          </div>
-          {!collapsed && (
-            <div>
-              <strong>
-                تراسل<span>نظام المراسلات الإدارية</span>
-              </strong>
+          <Emblem size={narrow ? 40 : 52} />
+          {!narrow && (
+            <div className="brand-text">
+              <strong>{ORG.name}</strong>
+              <span>تراسل · {ORG.system}</span>
             </div>
           )}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="sidebar-close"
+            aria-label="إغلاق القائمة"
+            onClick={() => setMobileNav(false)}
+          >
+            <X />
+          </Button>
         </div>
-        {!collapsed && (
+        {!narrow && (
           <div className="authority-name">
-            الهيئة العامة للأراضي والمساحة
-            <br />
-            والتخطيط العمراني
-            <span>
-              الجمهورية اليمنية <i /> 1448هـ
-            </span>
+            {ORG.country} <i /> السنة النشطة 1448هـ
           </div>
         )}
         <nav className="sidebar-nav" aria-label="التنقل الرئيسي">
-          {navigation.map((group) => {
-            if (state.role === "أمين أرشيف" && ["المراسلات", "سير العمل"].includes(group.label))
-              return null;
-            return (
-              <div className="nav-group" key={group.label}>
-                {!collapsed && <h3>{group.label}</h3>}
-                {group.items.map((item) => {
-                  if (item.title.includes("جديد") && !canCreate(state.role)) return null;
-                  return (
-                    <Button
-                      asChild
-                      variant="ghost"
-                      className={`nav-item ${path === item.path ? "nav-active" : ""}`}
-                      key={item.path}
-                      title={item.title}
-                    >
-                      <Link to={item.path}>
-                        <item.icon size={18} />
-                        {!collapsed && (
-                          <>
-                            <span>{item.title}</span>
-                            {item.path === "/notifications" && unread > 0 && (
-                              <span className="nav-count">{unread}</span>
-                            )}
-                            {item.path === "/referrals" && (
-                              <span className="nav-count">{state.referrals.length}</span>
-                            )}
-                          </>
+          {groups.map((group) => (
+            <div className="nav-group" key={group.label}>
+              {!narrow && <h3>{group.label}</h3>}
+              {group.items.map((item) => (
+                <Button
+                  asChild
+                  variant="ghost"
+                  className={`nav-item ${path === item.path ? "nav-active" : ""}`}
+                  key={item.path}
+                  title={item.title}
+                >
+                  <Link to={item.path} aria-current={path === item.path ? "page" : undefined}>
+                    <item.icon size={18} />
+                    {narrow ? (
+                      <span className="sr-only">{item.title}</span>
+                    ) : (
+                      <>
+                        <span>{item.title}</span>
+                        {item.path === "/notifications" && unread > 0 && (
+                          <span className="nav-count">{unread}</span>
                         )}
-                      </Link>
-                    </Button>
-                  );
-                })}
-              </div>
-            );
-          })}
+                        {item.path === "/referrals" && (
+                          <span className="nav-count">{state.referrals.length}</span>
+                        )}
+                      </>
+                    )}
+                  </Link>
+                </Button>
+              ))}
+            </div>
+          ))}
         </nav>
         <div className="sidebar-bottom">
-          {!collapsed && (
+          {!narrow && (
             <div className="demo-tag">
               <ShieldCheck size={14} />
-              <span>نموذج تجريبي — بيانات وهمية</span>
+              <span>نموذج عرض — بيانات وهمية</span>
             </div>
           )}
           <Button
@@ -160,14 +207,25 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label={collapsed ? "توسيع القائمة" : "طي القائمة"}
             onClick={() => setCollapsed(!collapsed)}
           >
-            {collapsed ? <PanelRightOpen /> : <PanelRightClose />}
-            {!collapsed && "طي القائمة الجانبية"}
+            {narrow ? <PanelRightOpen /> : <PanelRightClose />}
+            {!narrow && "طي القائمة الجانبية"}
           </Button>
         </div>
       </aside>
       <div className="app-main">
         <header className="topbar">
           <div className="topbar-start">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="menu-toggle"
+              aria-label="فتح القائمة الرئيسية"
+              aria-controls="app-sidebar"
+              aria-expanded={mobileNav}
+              onClick={() => setMobileNav(true)}
+            >
+              <Menu />
+            </Button>
             <Button variant="ghost" className="global-search" onClick={() => setCommand(true)}>
               <Search size={18} />
               <span>ابحث في المعاملات والجهات...</span>
@@ -247,60 +305,94 @@ export function AppShell({ children }: { children: ReactNode }) {
                 variant="ghost"
                 className="user-control"
                 onClick={() => setUserOpen(!userOpen)}
-                aria-label="قائمة المستخدم"
+                aria-label="قائمة الحساب"
+                aria-expanded={userOpen}
               >
-                <span className="avatar">فه</span>
+                <span className="avatar">{CURRENT_USER.initials}</span>
                 <span className="user-name">
-                  فؤاد الهمداني<small>{state.role}</small>
+                  {CURRENT_USER.name}
+                  <small>صلاحية كاملة</small>
                 </span>
                 <ChevronDown size={13} />
               </Button>
               {userOpen && (
                 <div className="dropdown-menu user-menu">
+                  <div className="user-card">
+                    <span className="avatar">{CURRENT_USER.initials}</span>
+                    <div>
+                      <strong>{CURRENT_USER.name}</strong>
+                      <small>الصلاحية الفعلية: كاملة</small>
+                      {previewing && <small className="user-preview">وضع المعاينة: {state.role}</small>}
+                    </div>
+                  </div>
                   <Button asChild variant="ghost">
                     <Link to="/profile">
                       <UserRound />
                       ملفي وأمان الحساب
                     </Link>
                   </Button>
-                  <p>تبديل الدور — محاكاة واجهة</p>
-                  {roles.map((role) => (
+                  <span className="menu-separator" />
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setUserOpen(false);
+                      setPermissionsOpen(true);
+                    }}
+                  >
+                    <ScanEye />
+                    معاينة الصلاحيات
+                  </Button>
+                  {previewing && (
                     <Button
-                      key={role}
                       variant="ghost"
                       onClick={() => {
-                        setRole(role);
+                        resetPreview();
                         setUserOpen(false);
                       }}
                     >
-                      {role}
-                      {state.role === role && <Check size={14} />}
+                      <Undo2 />
+                      العودة إلى صلاحياتي الكاملة
                     </Button>
-                  ))}
-                  <Button asChild variant="ghost">
-                    <Link to="/login">
-                      <LogOut />
-                      تسجيل الخروج التجريبي
-                    </Link>
+                  )}
+                  <span className="menu-separator" />
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      signOut();
+                      void navigate({ to: "/login" });
+                    }}
+                  >
+                    <LogOut />
+                    تسجيل الخروج
                   </Button>
                 </div>
               )}
             </div>
           </div>
         </header>
-        <main className="workspace">{children}</main>
+        <PreviewBanner />
+        <main className="workspace" id="workspace" key={path}>
+          {children}
+        </main>
         <footer className="statusbar">
           <span>
-            <span className="status-dot" /> جلسة تجريبية محلية
+            <span className="status-dot" /> جلسة محلية — بيانات وهمية
           </span>
           <span>
-            فؤاد الهمداني <i /> {state.role} <i /> الشؤون الإدارية
+            {CURRENT_USER.name} <i /> الصلاحية الفعلية: كاملة
+            {previewing && (
+              <>
+                {" "}
+                <i /> وضع المعاينة: {state.role}
+              </>
+            )}
           </span>
           <span>
-            السنة النشطة: 1448هـ <i /> نطاق الرؤية: {scope}
+            السنة النشطة: 1448هـ <i /> نطاق العرض: {scope}
           </span>
         </footer>
       </div>
+      <PermissionsPreview />
       <Modal
         open={command}
         onClose={() => setCommand(false)}
@@ -316,11 +408,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <kbd>Esc</kbd>
+          <kbd dir="ltr">Esc</kbd>
         </div>
         <div className="command-results">
           <h4>الشاشات</h4>
-          {allNavigation
+          {screens
             .filter((n) => n.title.includes(query))
             .slice(0, 4)
             .map((n) => (

@@ -204,12 +204,14 @@ export function Modal({
   title,
   description,
   children,
+  wide = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   description?: string;
   children: ReactNode;
+  wide?: boolean;
 }) {
   return (
     <Dialog
@@ -218,10 +220,10 @@ export function Modal({
         if (!o) onClose();
       }}
     >
-      <DialogContent dir="rtl" className="app-dialog">
+      <DialogContent dir="rtl" className={wide ? "app-dialog app-dialog-wide" : "app-dialog"}>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>
-          {description ?? "بيانات تجريبية — تُحفظ التغييرات على هذا الجهاز فقط."}
+          {description ?? "بيانات وهمية — تُحفظ التغييرات على هذا الجهاز فقط."}
         </DialogDescription>
         {children}
       </DialogContent>

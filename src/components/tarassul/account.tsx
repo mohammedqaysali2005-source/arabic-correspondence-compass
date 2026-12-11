@@ -5,18 +5,20 @@ import {
   CheckCheck,
   Eye,
   EyeOff,
-  Building2,
   ShieldCheck,
-  UserRound,
   Monitor,
   Check,
   LogIn,
-  KeyRound,
+  LoaderCircle,
+  ScanEye,
+  Undo2,
+  CircleAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./store";
-import { PageHeading, Tabs, Field, SelectField, Panel, Badge, Empty } from "./common";
-import { roles, type Role } from "@/data/types";
+import { PageHeading, Tabs, Field, Panel, Empty } from "./common";
+import { Emblem } from "./logo";
+import { ACTUAL_ROLE, CURRENT_USER, ORG, scopeLabel } from "@/data/session";
 import { dualDate } from "@/lib/demo-rules";
 import { toast } from "sonner";
 export function Notifications() {
@@ -104,15 +106,11 @@ export function Notifications() {
   );
 }
 export function Profile() {
-  const { state } = useDemo();
+  const { state, previewing, resetPreview, setPermissionsOpen } = useDemo();
   const [tab, setTab] = useState("البيانات الوظيفية");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [totp, setTotp] = useState(false);
-  const [sessions, setSessions] = useState([
-    "هذه الجلسة — المتصفح الحالي",
-    "جلسة تجريبية — جهاز المكتب",
-  ]);
+  const [sessions, setSessions] = useState(["هذه الجلسة — المتصفح الحالي", "جلسة جهاز المكتب"]);
   const strength = [
     password.length >= 10,
     /[a-zA-Z]/.test(password),
@@ -123,81 +121,103 @@ export function Profile() {
     <>
       <PageHeading
         title="ملفي وأمان الحساب"
-        subtitle="جميع بيانات الحساب وإجراءات الأمان محاكاة؛ لا تستخدم معلومات أو كلمات مرور حقيقية."
+        subtitle="بيانات الحساب في هذا النموذج للعرض فقط؛ لا تستخدم معلومات أو كلمات مرور حقيقية."
       />
       <Tabs
-        items={["البيانات الوظيفية", "تغيير كلمة المرور", "TOTP التجريبي", "الجلسات النشطة"]}
+        items={["البيانات الوظيفية", "تغيير كلمة المرور", "الجلسات النشطة"]}
         value={tab}
         onChange={setTab}
       />
       {tab === "البيانات الوظيفية" && (
         <div className="account-grid">
           <Panel title="الملف الوظيفي">
-            <div className="form-section">
-              <div className="inline-actions">
-                <span className="avatar">
-                  <UserRound />
-                </span>
-                <h3>فؤاد الهمداني — اسم خيالي</h3>
+            <div className="profile-card">
+              <div className="profile-id">
+                <span className="avatar avatar-lg">{CURRENT_USER.initials}</span>
+                <div>
+                  <h3>{CURRENT_USER.name}</h3>
+                  <p>
+                    {ACTUAL_ROLE} · {ORG.name}
+                  </p>
+                </div>
               </div>
               <div className="summary-list">
                 <div>
-                  <span>الدور التجريبي</span>
-                  {state.role}
+                  <span>الصلاحية الفعلية</span>
+                  كاملة ({ACTUAL_ROLE})
                 </div>
                 <div>
-                  <span>الوحدة الإدارية</span>الشؤون الإدارية
+                  <span>الوحدة الإدارية</span>
+                  {CURRENT_USER.unit}
+                </div>
+                <div>
+                  <span>نطاق الرؤية الأساسي</span>
+                  {scopeLabel(ACTUAL_ROLE)}
                 </div>
                 <div>
                   <span>السنة المتاحة</span>1448هـ
                 </div>
                 <div>
-                  <span>النطاق</span>
-                  {state.role === "رئيس الهيئة"
-                    ? "الكل"
-                    : state.role === "موظف مختص"
-                      ? "أنا فقط"
-                      : "الإدارة"}
-                </div>
-                <div>
-                  <span>البريد التجريبي</span>
-                  <bdi>fouad@example.test</bdi>
+                  <span>البريد</span>
+                  <bdi dir="ltr">{CURRENT_USER.email}</bdi>
                 </div>
               </div>
             </div>
           </Panel>
-          <Panel title="حالة الحساب">
-            <div className="form-section">
-              <div className="info-strip">
-                <ShieldCheck />
-                جلسة عرض محلية؛ لا توجد مصادقة أو حماية إنتاجية.
+          <Panel title="الصلاحيات والمعاينة" icon={<ShieldCheck />}>
+            <div className="profile-card">
+              <div className={`preview-state ${previewing ? "is-previewing" : ""}`}>
+                <ScanEye size={18} />
+                <div>
+                  <strong>
+                    {previewing ? `وضع المعاينة الحالي: ${state.role}` : "لا توجد معاينة مفعّلة"}
+                  </strong>
+                  <p>
+                    {previewing
+                      ? "معاينة الصلاحيات — ليست صلاحية فعلية. حسابك وصلاحيتك الكاملة لم يتغيرا."
+                      : "تُعرض الواجهة الآن بصلاحياتك الكاملة."}
+                  </p>
+                </div>
               </div>
               <p className="muted-note">
-                تبديل الدور من قائمة المستخدم يغيّر الواجهة والبيانات الظاهرة فقط.
+                «معاينة الصلاحيات» تتيح لك رؤية القائمة والأزرار ونطاق البيانات كما تظهر لكل دور،
+                دون تغيير هوية الحساب.
               </p>
+              <div className="inline-actions mt-4">
+                <Button variant="outline" onClick={() => setPermissionsOpen(true)}>
+                  <ScanEye />
+                  معاينة الصلاحيات
+                </Button>
+                {previewing && (
+                  <Button onClick={resetPreview}>
+                    <Undo2 />
+                    العودة إلى صلاحياتي الكاملة
+                  </Button>
+                )}
+              </div>
+              <div className="info-strip mt-5">
+                <ShieldCheck />
+                جلسة عرض محلية؛ لا توجد مصادقة أو حماية إنتاجية في هذا النموذج.
+              </div>
             </div>
           </Panel>
         </div>
       )}
       {tab === "تغيير كلمة المرور" && (
         <div className="form-section max-w-xl">
-          <h2>محاكاة تغيير كلمة المرور</h2>
-          <Field
-            label="كلمة مرور توضيحية جديدة"
-            type="password"
-            value={password}
-            onChange={setPassword}
-          />
-          <div className="strength-indicator">
+          <h2>تغيير كلمة المرور</h2>
+          <Field label="كلمة المرور الجديدة" type="password" value={password} onChange={setPassword} />
+          <div className="strength-indicator" aria-hidden="true">
             {[1, 2, 3, 4].map((n) => (
               <i key={n} className={strength >= n ? "filled" : ""} />
             ))}
           </div>
           <p className="muted-note mb-4">
-            10 خانات على الأقل، مع حروف وأرقام ورموز. لا تُرسل أو تُحفظ هذه القيمة.
+            قوة الكلمة: {["ضعيفة جدًا", "ضعيفة", "متوسطة", "جيدة", "قوية"][strength]} · 10 خانات على
+            الأقل مع حروف وأرقام ورموز. لا تُرسل أو تُحفظ هذه القيمة في النموذج.
           </p>
           <Field
-            label="تأكيد الكلمة التوضيحية"
+            label="تأكيد كلمة المرور"
             type="password"
             value={confirm}
             onChange={setConfirm}
@@ -209,42 +229,15 @@ export function Profile() {
             onClick={() => {
               setPassword("");
               setConfirm("");
-              toast.success("اكتملت المحاكاة — لم تُحفظ أي كلمة مرور");
+              toast.success("اكتملت العملية في النموذج — لم تُحفظ أي كلمة مرور");
             }}
           >
-            تجربة التغيير
+            حفظ كلمة المرور
           </Button>
-        </div>
-      )}
-      {tab === "TOTP التجريبي" && (
-        <div className="form-section max-w-xl">
-          <h2>التحقق بخطوتين — محاكاة</h2>
-          <div className="info-strip warning">
-            <KeyRound />
-            لا توجد رموز تحقق أو استرداد حقيقية في هذا النموذج.
-          </div>
-          <Button
-            variant={totp ? "outline" : "default"}
-            onClick={() => {
-              setTotp(!totp);
-              toast.success(totp ? "تم إيقاف العرض التجريبي" : "تم تفعيل العرض التجريبي");
-            }}
-          >
-            {totp ? "إيقاف المحاكاة" : "تفعيل المحاكاة"}
-          </Button>
-          {totp && (
-            <>
-              <p className="muted-note">رموز توضيحية غير صالحة للاستخدام:</p>
-              <pre dir="ltr" className="mt-4">
-                DEMO-0001 · DEMO-0002 · DEMO-0003
-              </pre>
-              <Badge status="محاكاة فقط" />
-            </>
-          )}
         </div>
       )}
       {tab === "الجلسات النشطة" && (
-        <Panel title="الجلسات التجريبية">
+        <Panel title="الجلسات النشطة">
           {sessions.map((s, i) => (
             <div className="notification-row" key={s}>
               <Monitor />
@@ -256,10 +249,10 @@ export function Profile() {
                 variant="outline"
                 size="sm"
                 disabled={i === 0}
-                title={i === 0 ? "الجلسة الحالية؛ استخدم تسجيل الخروج من قائمة المستخدم" : ""}
+                title={i === 0 ? "الجلسة الحالية؛ استخدم تسجيل الخروج من قائمة الحساب" : ""}
                 onClick={() => {
                   setSessions((v) => v.filter((x) => x !== s));
-                  toast.success("تم إنهاء الجلسة التجريبية");
+                  toast.success("تم إنهاء الجلسة");
                 }}
               >
                 إنهاء الجلسة
@@ -272,118 +265,103 @@ export function Profile() {
   );
 }
 export function Login() {
-  const { setRole } = useDemo();
+  const { signIn } = useDemo();
   const navigate = useNavigate();
-  const [role, setRoleValue] = useState<Role>("مدير إدارة");
-  const [name, setName] = useState("مستخدم تجريبي");
-  const [password, setPassword] = useState("demo-1448");
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
-  const [attempts, setAttempts] = useState(0);
   const [error, setError] = useState("");
-  const [step, setStep] = useState(false);
-  const [code, setCode] = useState("");
-  const enter = () => {
-    setRole(role);
-    void navigate({ to: "/" });
+  const [busy, setBusy] = useState(false);
+  const submit = () => {
+    if (busy) return;
+    if (!name.trim() || !password) {
+      setError("أدخل اسم المستخدم وكلمة المرور للمتابعة.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("كلمة المرور قصيرة؛ يجب ألا تقل عن 6 خانات.");
+      return;
+    }
+    setError("");
+    setBusy(true);
+    window.setTimeout(() => {
+      signIn();
+      void navigate({ to: "/" });
+    }, 700);
   };
   return (
     <div className="login-page" dir="rtl">
-      <div className="login-form">
-        <div className="login-card">
-          <h1>تسجيل الدخول التجريبي</h1>
-          <p>تجربة واجهة «تراسل» ببيانات وهمية. لا تستخدم بيانات دخول حقيقية.</p>
-          {!step ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!name.trim() || password !== "demo-1448") {
-                  setAttempts((a) => a + 1);
-                  setError("بيانات العرض غير صحيحة. الكلمة التوضيحية: demo-1448");
-                  return;
-                }
-                if (role === "رئيس الهيئة" || role === "مدير إدارة") setStep(true);
-                else enter();
+      <main className="login-card">
+        <div className="login-brand">
+          <Emblem size={92} />
+          <span>{ORG.country}</span>
+          <strong>{ORG.name}</strong>
+          <small>{ORG.system}</small>
+        </div>
+        <h1>تسجيل الدخول</h1>
+        <p className="login-lead">أدخل بيانات حسابك للمتابعة</p>
+        <form
+          noValidate
+          aria-busy={busy}
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <label className="field">
+            <span>اسم المستخدم</span>
+            <input
+              name="username"
+              autoComplete="username"
+              autoFocus
+              value={name}
+              disabled={busy}
+              aria-invalid={Boolean(error) && !name.trim()}
+              onChange={(e) => {
+                setName(e.target.value);
+                setError("");
               }}
+            />
+          </label>
+          <label className="field password-field">
+            <span>كلمة المرور</span>
+            <input
+              name="password"
+              autoComplete="current-password"
+              type={show ? "text" : "password"}
+              dir="ltr"
+              value={password}
+              disabled={busy}
+              aria-invalid={Boolean(error) && password.length < 6}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError("");
+              }}
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              type="button"
+              aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+              aria-pressed={show}
+              onClick={() => setShow(!show)}
             >
-              <Field label="اسم المستخدم التجريبي" value={name} onChange={setName} />
-              <div className="password-field">
-                <Field
-                  label="كلمة المرور التوضيحية"
-                  value={password}
-                  onChange={setPassword}
-                  type={show ? "text" : "password"}
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  type="button"
-                  aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                  onClick={() => setShow(!show)}
-                >
-                  {show ? <EyeOff /> : <Eye />}
-                </Button>
-              </div>
-              <SelectField
-                label="الدور التجريبي"
-                value={role}
-                onChange={(v) => setRoleValue(v as Role)}
-                options={[...roles]}
-              />
-              <p className="muted-note mb-4">المحاولات التجريبية: {attempts} من 5</p>
-              {error && <p className="error-text mb-3">{error}</p>}
-              <Button className="w-full" disabled={attempts >= 5}>
-                <LogIn />
-                دخول تجريبي
-              </Button>
-              {attempts >= 5 && (
-                <Button
-                  variant="link"
-                  className="w-full"
-                  type="button"
-                  onClick={() => {
-                    setAttempts(0);
-                    setError("");
-                  }}
-                >
-                  إعادة تعيين المحاولات التجريبية
-                </Button>
-              )}
-              <Button variant="outline" className="w-full mt-3" type="button" onClick={enter}>
-                دخول العرض مباشرة دون مصادقة
-              </Button>
-            </form>
-          ) : (
-            <>
-              <div className="info-strip">TOTP محاكاة فقط — استخدم الرمز 123456</div>
-              <Field
-                label="رمز التحقق التجريبي"
-                value={code}
-                onChange={(v) => setCode(v.replace(/\D/g, "").slice(0, 6))}
-                dir="ltr"
-              />
-              <Button className="w-full mt-5" disabled={code !== "123456"} onClick={enter}>
-                متابعة إلى تراسل
-              </Button>
-              <Button variant="link" className="w-full mt-3" onClick={() => setStep(false)}>
-                العودة
-              </Button>
-            </>
+              {show ? <EyeOff /> : <Eye />}
+            </Button>
+          </label>
+          {error && (
+            <p className="login-error" role="alert">
+              <CircleAlert size={15} />
+              {error}
+            </p>
           )}
-          <p className="muted-note mt-5">نموذج تجريبي — بيانات وهمية · السنة النشطة 1448هـ</p>
-        </div>
-      </div>
-      <div className="login-identity">
-        <div className="brand-mark">
-          <Building2 size={58} />
-        </div>
-        <h2>تراسل</h2>
-        <p>
-          الهيئة العامة للأراضي والمساحة
-          <br />
-          والتخطيط العمراني
-        </p>
-        <span>الجمهورية اليمنية · نظام المراسلات الإدارية</span>
-      </div>
+          <Button className="login-submit" type="submit" disabled={busy}>
+            {busy ? <LoaderCircle className="spin" /> : <LogIn />}
+            {busy ? "جارٍ الدخول…" : "دخول إلى النظام"}
+          </Button>
+        </form>
+        <p className="login-foot">واجهة عرض ببيانات وهمية · السنة النشطة 1448هـ</p>
+      </main>
     </div>
   );
 }

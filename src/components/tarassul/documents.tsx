@@ -27,12 +27,36 @@ import { PageHeading, Panel, SelectField, Field, TextField, Modal, Empty, Badge 
 import { dualDate } from "@/lib/demo-rules";
 import { downloadFile } from "@/services/demo";
 import { toast } from "sonner";
+import { CURRENT_USER, ORG } from "@/data/session";
+import { Emblem } from "./logo";
+/** Official header shared by letters, the viewer and printable reports. */
+export function Letterhead({
+  unit = "الإدارة العامة للشؤون الإدارية",
+  office = "مكتب المراسلات والتوثيق",
+}: {
+  unit?: string;
+  office?: string;
+}) {
+  return (
+    <div className="document-header">
+      <div className="letterhead-org">
+        <span>{ORG.country}</span>
+        <strong>{ORG.name}</strong>
+      </div>
+      <Emblem size={74} />
+      <div className="letterhead-unit">
+        <span>{unit}</span>
+        <span>{office}</span>
+      </div>
+    </div>
+  );
+}
 export function DocumentPage({
   subject = "خطاب تنسيق إداري",
   body,
   number = "IN-1448-00412",
   date = new Date().toISOString(),
-  user = "فؤاد الهمداني",
+  user = CURRENT_USER.name,
 }: {
   subject?: string;
   body?: string;
@@ -42,26 +66,7 @@ export function DocumentPage({
 }) {
   return (
     <div className="document-page">
-      <div className="document-header">
-        <div>
-          الجمهورية اليمنية
-          <br />
-          الهيئة العامة للأراضي والمساحة
-          <br />
-          والتخطيط العمراني
-        </div>
-        <div>
-          <div className="brand-mark">
-            <FileText size={26} />
-          </div>
-          <strong>تراسل</strong>
-        </div>
-        <div>
-          الإدارة العامة للشؤون الإدارية
-          <br />
-          مكتب المراسلات والتوثيق
-        </div>
-      </div>
+      <Letterhead />
       <div className="document-meta">
         <span>
           الرقم: <bdi>{number}</bdi>
@@ -69,7 +74,7 @@ export function DocumentPage({
         <span>{dualDate(date)}</span>
       </div>
       <div className="document-watermark">
-        نسخة تجريبية
+        نسخة للعرض
         <br />
         {user}
       </div>
@@ -86,9 +91,9 @@ export function DocumentPage({
       </div>
       <div className="document-signature">
         <div>
-          مدير الشؤون الإدارية
+          رئيس الهيئة
           <br />
-          فؤاد الهمداني — اسم خيالي
+          {CURRENT_USER.name}
         </div>
         <span className="demo-stamp">
           نموذج تجريبي
@@ -532,7 +537,7 @@ export function Viewer({ docId }: { docId?: string }) {
         <DocumentPage {...(doc ? { subject: doc.title, number: doc.id } : {})} />
       </div>
       <p className="muted-note">
-        بصمة SHA-256 توضيحية: DEMO-NOT-A-REAL-HASH · العلامة المائية: فؤاد الهمداني · {dualDate()}
+        بصمة SHA-256 توضيحية: DEMO-NOT-A-REAL-HASH · العلامة المائية: {CURRENT_USER.name} · {dualDate()}
       </p>
     </>
   );

@@ -6,6 +6,7 @@ import {
   type DemoState,
   type Kind,
 } from "./types";
+import { ACTUAL_ROLE, CURRENT_USER } from "./session";
 const entityTypes = ["وزارة", "هيئة", "مؤسسة", "شركة", "جهة دولية", "فرد"];
 const cities = ["صنعاء", "عدن", "تعز", "حضرموت", "إب", "الحديدة", "ذمار", "مأرب"];
 const entityNames = [
@@ -58,9 +59,12 @@ export function createSeed(): DemoState {
   for (const kind of kinds) {
     const count = kind === "inbound" ? 60 : kind === "outbound" ? 40 : 20;
     const start = kind === "inbound" ? 353 : kind === "outbound" ? 150 : 55;
+    // Spread each register over roughly the last six months, newest number last.
+    const step = kind === "inbound" ? 3 : kind === "outbound" ? 4.5 : 9;
     for (let i = 0; i < count; i++) {
-      const date = new Date("2026-07-01T10:00:00");
-      date.setDate(date.getDate() + i * 2);
+      const date = new Date(today);
+      date.setHours(10, 0, 0, 0);
+      date.setDate(date.getDate() - Math.round((count - 1 - i) * step));
       const due = new Date(today);
       due.setDate(due.getDate() + (i % 7 === 0 ? -5 - (i % 10) : 2 + (i % 11)));
       const id = `${kind === "inbound" ? "IN" : kind === "outbound" ? "OUT" : "MEM"}-1448-${String(start + i).padStart(5, "0")}`;
@@ -82,7 +86,7 @@ export function createSeed(): DemoState {
         source: i % 4 === 0 ? "داخلي" : "خارجي",
         attachments: [],
         notes: [],
-        history: [{ text: "تم قيد المعاملة بواسطة فؤاد الهمداني", date: date.toISOString() }],
+        history: [{ text: `تم قيد المعاملة بواسطة ${CURRENT_USER.name}`, date: date.toISOString() }],
         locked: i % 13 === 0,
         lockReason: i % 13 === 0 ? "قيد المراجعة" : "",
         due: due.toISOString().slice(0, 10),
@@ -90,14 +94,14 @@ export function createSeed(): DemoState {
         reply: "",
         linkedId: "",
         delivered: i % 4 === 0,
-        assignee: i % 2 === 0 ? "فؤاد الهمداني" : "مازن الصبري",
+        assignee: i % 2 === 0 ? CURRENT_USER.name : "مازن الصبري",
       });
     }
   }
   return {
     records,
     entities,
-    role: "مدير إدارة",
+    role: ACTUAL_ROLE,
     referrals: records
       .filter((r) => r.status === "محالة" || r.status === "بانتظار الرد")
       .map((r, i) => ({
