@@ -484,7 +484,7 @@ export function Delivery() {
   const { state, setState } = useDemo();
   const [value, setValue] = useState("");
   const [batch, setBatch] = useState<string[]>([]);
-  const [recipient, setRecipient] = useState(CURRENT_USER.name);
+  const [recipient, setRecipient] = useState<string>(CURRENT_USER.name);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState(false);
